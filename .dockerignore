@@ -1,0 +1,45 @@
+# Git metadata
+.git/
+
+# Secrets
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Local Python environments
+.venv/
+venv/
+env/
+
+# Python caches
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local databases
+**/*.db
+**/*.db-*
+**/*.sqlite
+**/*.sqlite-*
+**/*.sqlite3
+**/*.sqlite3-*
+chroma_db/
+
+# Runtime files
+**/*.worker.lock
+logs/
+**/*.log
+
+# Local notes
+comenzi.txt
+
+# Coverage and build artifacts
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+**/*.egg-info/

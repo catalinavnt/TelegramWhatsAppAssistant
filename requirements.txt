@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+httpx
+sqlalchemy
+chromadb
+lingua-language-detector
+python-dotenv
+filelock
+pytest

@@ -1,0 +1,38 @@
+[
+  {
+    "title": "NexaFlow Studio — prezentarea companiei",
+    "category": "company",
+    "source": "portfolio-demo:nexaflow:company:v1",
+    "content": "NexaFlow Studio este o companie fictivă folosită exclusiv pentru demonstrarea acestui proiect de portofoliu. Serviciile, prețurile, termenele și politicile prezentate sunt date demonstrative, nu o ofertă comercială reală.\n\nNexaFlow Studio dezvoltă chatboți pentru companii, site-uri de prezentare și automatizări pentru activități repetitive. Soluțiile sunt destinate în principal firmelor mici și mijlocii.\n\nAsistentul NexaFlow oferă informații despre aceste servicii, colectează cerințe pentru proiecte și poate înregistra solicitarea de a discuta cu un operator uman. Asistentul nu confirmă singur contracte, plăți sau începerea unui proiect."
+  },
+  {
+    "title": "NexaFlow Studio — serviciile disponibile",
+    "category": "services",
+    "source": "portfolio-demo:nexaflow:services:v1",
+    "content": "Serviciul de chatboți NexaFlow Studio include asistenți pentru Telegram și pentru site-uri web. Un chatbot poate răspunde din documentele companiei, colecta solicitări comerciale și transfera conversația către un operator uman. Alte canale și integrări sunt evaluate separat.\n\nServiciul de dezvoltare web NexaFlow Studio include site-uri de prezentare cu pagini despre companie, servicii și contact. Magazinele online, procesarea plăților și aplicațiile mobile nu sunt incluse în acest serviciu standard.\n\nServiciul de automatizări NexaFlow Studio poate conecta formulare, notificări și evidențe interne pentru reducerea introducerii manuale de date. Fezabilitatea depinde de sistemele existente și de posibilitățile lor de integrare."
+  },
+  {
+    "title": "NexaFlow Studio — prețuri demonstrative",
+    "category": "pricing",
+    "source": "portfolio-demo:nexaflow:pricing:v1",
+    "content": "Toate prețurile NexaFlow Studio din acest document sunt estimări demonstrative pentru proiectul de portofoliu. Moneda folosită este EUR.\n\nUn chatbot standard pentru Telegram sau pentru un site web are un cost orientativ de 900–1800 EUR. Intervalul presupune un singur canal, răspunsuri dintr-o bază de cunoștințe și colectarea solicitărilor comerciale.\n\nUn site de prezentare are un cost orientativ de 600–1200 EUR. O automatizare simplă are un cost orientativ de 400–1000 EUR.\n\nMentenanța opțională are un preț demonstrativ de pornire de 80 EUR pe lună. Găzduirea, domeniul, serviciile terțe și integrările suplimentare nu sunt incluse în estimările de implementare.\n\nPrețul final, serviciile incluse și eventualele taxe sunt precizate într-o ofertă individuală, după clarificarea cerințelor. Asistentul nu trebuie să prezinte estimările ca prețuri finale garantate."
+  },
+  {
+    "title": "NexaFlow Studio — termene demonstrative",
+    "category": "delivery",
+    "source": "portfolio-demo:nexaflow:delivery:v1",
+    "content": "Termenele NexaFlow Studio sunt estimări demonstrative, exprimate în zile lucrătoare.\n\nImplementarea unui chatbot standard durează orientativ 10–20 de zile lucrătoare. Realizarea unui site de prezentare durează orientativ 7–15 zile lucrătoare. O automatizare simplă durează orientativ 5–10 zile lucrătoare.\n\nCalcularea termenului începe după confirmarea cerințelor și primirea materialelor și acceselor necesare proiectului. Integrările externe, modificările de cerințe și întârzierile în furnizarea materialelor pot schimba estimarea.\n\nUn termen urgent trebuie evaluat de echipă. Asistentul poate înregistra termenul dorit de client, dar nu poate garanta disponibilitatea sau livrarea până la o anumită dată."
+  },
+  {
+    "title": "NexaFlow Studio — solicitarea unei oferte",
+    "category": "sales",
+    "source": "portfolio-demo:nexaflow:sales:v1",
+    "content": "Pentru pregătirea unei oferte NexaFlow Studio sunt utile următoarele informații: serviciul dorit, problema care trebuie rezolvată, funcționalitățile necesare, compania pentru care se realizează proiectul, bugetul orientativ și termenul dorit.\n\nNumele și adresa de email pot fi colectate pentru continuarea discuției. Dacă utilizatorul nu cunoaște încă bugetul sau termenul, solicitarea poate fi discutată și pe baza informațiilor disponibile. Nu trebuie inventate răspunsuri pentru câmpurile lipsă.\n\nProcesul demonstrativ presupune clarificarea cerințelor, evaluarea proiectului, transmiterea unei propuneri și confirmarea condițiilor înainte de implementare.\n\nClientul poate solicita o discuție cu un operator uman în orice moment. Înregistrarea solicitării nu înseamnă că un operator este disponibil imediat."
+  },
+  {
+    "title": "NexaFlow Studio — contact și suport",
+    "category": "support",
+    "source": "portfolio-demo:nexaflow:support:v1",
+    "content": "Adresa demonstrativă de contact NexaFlow Studio este contact@nexaflow.example. Aceasta este o adresă fictivă pentru proiectul de portofoliu, nu o adresă reală de suport.\n\nProgramul demonstrativ al operatorilor este de luni până vineri, între 09:00 și 17:00, în fusul orar Europe/Bucharest. Nu este prevăzut suport uman standard în weekend. Asistentul automat poate primi mesaje și în afara programului.\n\nPentru o problemă tehnică sunt utile descrierea problemei, momentul apariției și pașii prin care poate fi reprodusă. Nu trebuie solicitate parole, tokenuri sau date de card în conversație.\n\nServiciile incluse în mentenanță și timpii garantați de intervenție trebuie precizați în oferta individuală. Acest set demonstrativ de documente nu definește un SLA garantat."
+  }
+]

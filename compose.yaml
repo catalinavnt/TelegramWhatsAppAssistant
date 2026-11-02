@@ -1,0 +1,74 @@
+x-app-common: &app-common
+  image: telegram-assistant:local
+
+  build:
+    context: .
+    args:
+      CHROMA_VERSION: ${CHROMA_VERSION:?Set CHROMA_VERSION in .env}
+
+  env_file:
+    - .env
+
+  environment:
+    DATABASE_URL: sqlite:////data/assistant.db
+    OLLAMA_BASE_URL: http://host.docker.internal:11434
+    CHROMA_HOST: chroma
+    CHROMA_PORT: "8000"
+
+  volumes:
+    - assistant_data:/data
+
+  restart: unless-stopped
+  init: true
+
+  security_opt:
+    - no-new-privileges:true
+
+  cap_drop:
+    - ALL
+
+services:
+  chroma:
+    image: chromadb/chroma:${CHROMA_VERSION:?Set CHROMA_VERSION in .env}
+
+    volumes:
+      - chroma_data:/data
+
+    restart: unless-stopped
+
+  api:
+    <<: *app-common
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    depends_on:
+      chroma:
+        condition: service_started
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+
+  worker:
+    <<: *app-common
+
+    command:
+      - python
+      - -m
+      - app.telegram_worker
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  assistant_data:
+  chroma_data:
