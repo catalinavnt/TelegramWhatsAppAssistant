@@ -1,11 +1,27 @@
 
-# Telegram/WhatsApp AI Business Assistant
+# Telegram AI Business Assistant
 
-A portfolio project demonstrating a multilingual business assistant for Telegram/WhatsApp, powered by local language models and Retrieval-Augmented Generation (RAG).
+[![Tests](https://github.com/catalinavnt/TelegramWhatsAppAssistant/actions/workflows/tests.yml/badge.svg)](https://github.com/catalinavnt/TelegramWhatsAppAssistant/actions/workflows/tests.yml)
 
-The assistant answers questions from company documents, collects sales leads, and supports human-agent handoff. Incoming Telegram updates are stored in a persistent queue before processing.
+This Telegram assistant answers questions from company documents, collects sales leads, and lets a human operator take over a chat. FastAPI accepts messages and stores them in SQLite. A separate worker uses Ollama and Chroma to prepare replies and sends them to Telegram.
 
-The project includes a fictional company knowledge base for testing and demonstrations.
+**Try the demo:** [Set up the bot](#getting-started), [index the demo documents](#demo-knowledge-base), then [test a conversation](#demo-walkthrough). The sample business, NexaFlow Studio, is fictional.
+
+Telegram is the primary integration. The experimental WhatsApp webhook is disabled by default.
+
+## Demo walkthrough
+
+The demo documents are in Romanian. Try these messages in English to check cross-language retrieval and lead qualification in the same chat.
+
+| Send in Telegram | What to check |
+|---|---|
+| I need a chatbot for my business. | The assistant asks for a missing project detail. |
+| How much does a standard chatbot cost? | It uses the [demo pricing document](app/data/knowledge_demo.json) to give an indicative range of €900–€1,800 for one channel, even with an incomplete lead. |
+| My budget is €1,500. I need it ready next month. | Check the budget and timeline in `GET /leads`. |
+| I'd like to speak to a human. | The assistant acknowledges the request and pauses automated replies. |
+| I also need it to work on Telegram. | The message appears in the conversation history for the operator. |
+
+Use the [administrative API](#administrative-api) to send an operator reply and resume automation. Then ask **Do you offer maintenance?** The demo document lists optional maintenance starting at €80 per month.
 
 ## Features
 
@@ -31,10 +47,10 @@ flowchart LR
     Telegram -->|Webhook| ngrok
     ngrok --> API[FastAPI]
     API --> SQLite[(SQLite)]
-    API --> Chroma[(Chroma)]
-    API --> Ollama
+    API -->|Index documents| Chroma[(Chroma)]
+    API -->|Generate embeddings| Ollama
 
-    Worker -->|Read queued updates| SQLite
+    Worker -->|Read updates and save replies| SQLite
     Worker --> Ollama
     Worker --> Chroma
     Worker -->|Send response| Telegram
@@ -84,6 +100,8 @@ app/
 ├── seed_knowledge.py
 └── index_demo_knowledge.py
 
+.github/workflows/tests.yml
+scripts/evaluate_intents.py
 tests/
 Dockerfile
 compose.yaml
@@ -113,8 +131,8 @@ http://host.docker.internal:11434
 ### 1. Clone the repository
 
 ```powershell
-git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-cd YOUR_REPOSITORY
+git clone https://github.com/catalinavnt/TelegramWhatsAppAssistant.git
+cd TelegramWhatsAppAssistant
 ```
 
 ### 2. Create the local Python environment
@@ -133,7 +151,13 @@ Create `.env` from the example file:
 Copy-Item .env.example .env
 ```
 
-Configure the following values:
+Set `CHROMA_VERSION` to the installed client version. Compose uses it for both the Python client in the application image and the Chroma server. You can check the version in the active virtual environment:
+
+```powershell
+python -c "from importlib.metadata import version; print(version('chromadb'))"
+```
+
+The following example uses Chroma 1.5.9. Replace the version placeholder in `.env` and use the same collection name for indexing and retrieval.
 
 ```dotenv
 # Ollama
@@ -156,13 +180,16 @@ ADMIN_API_KEY=
 TELEGRAM_BOT_TOKEN=
 TELEGRAM_WEBHOOK_SECRET=
 TELEGRAM_WEBHOOK_URL=https://YOUR_PUBLIC_HOST/telegram/webhook
+
+# Experimental integration
+WHATSAPP_ENABLED=false
 ```
 
 Generate separate random values for `ADMIN_API_KEY` and
 `TELEGRAM_WEBHOOK_SECRET`:
 
 ```powershell
-python -c "import secrets; print(secrets.token_urlsafe(32))"
+python -c "import secrets; print(secrets.token_urlsafe(32)); print(secrets.token_urlsafe(32))"
 ```
 
 ### 4. Download the Ollama models
@@ -280,11 +307,15 @@ not guaranteed responses.
 
 ## Message Processing
 
-The webhook validates and stores an update before acknowledging receipt.
+The Telegram webhook validates each private text message and stores accepted updates before acknowledging receipt. The worker reads the conversation, releases the database transaction, and runs model inference. This lets the webhook queue messages from other chats while Ollama is busy.
+
+Before saving a reply, the worker checks whether the conversation or lead changed during inference. If it did, the worker prepares a fresh reply once. The conversation changes and the prepared reply are committed together.
 
 ```text
 pending → processing → ready → sending → done
 ```
+
+While a human operator is handling the chat, the worker records incoming messages and moves each update directly from `processing` to `done`.
 
 Additional outcomes:
 
@@ -338,16 +369,29 @@ Key endpoints include:
 | GET | `/leads` | List extracted leads |
 | GET | `/conversations/{phone}` | Read the latest conversation for a contact |
 | POST | `/conversations/{conversation_id}/resume` | Resume automated replies |
-| POST | `/conversations/{conversation_id}/reset` | Mark a conversation closed |
+| POST | `/conversations/{conversation_id}/reset` | Close the conversation so the next message starts a new history |
+| POST | `/telegram/conversations/{conversation_id}/messages` | Send an operator reply to a Telegram chat awaiting handoff |
 | POST | `/telegram/set-webhook` | Register the Telegram webhook |
 
-For Telegram contacts, the `phone` parameter contains the Telegram chat ID.
+### Operator handoff
+
+1. In [Swagger UI](http://localhost:8000/docs), click **Authorize** and enter the value of `ADMIN_API_KEY`.
+2. Call `GET /conversations/{phone}` with the Telegram chat ID from the incoming update (`message.chat.id`). Copy the returned `conversation_id`. The `contact_id` in `GET /leads` is an internal database ID.
+3. While the conversation is `waiting_for_human`, call `POST /telegram/conversations/{conversation_id}/messages` with a body such as `{"message": "Hi, this is Alex. I can help with your project."}`.
+4. Call `POST /conversations/{conversation_id}/resume` to enable automated replies for subsequent messages.
+
+Reset closes the current conversation. The next message starts a new conversation with an empty message history. Lead details belong to the contact and persist across resets.
 
 ## Tests
 
-Run from the repository root with the virtual environment active:
+[GitHub Actions](.github/workflows/tests.yml) runs the unit tests on pushes and pull requests using Python 3.12. To run the same suite locally, open a separate PowerShell terminal in the repository root with the virtual environment active:
 
 ```powershell
+$env:PYTHON_DOTENV_DISABLED = "1"
+$env:DATABASE_URL = "sqlite:///:memory:"
+$env:CHROMA_DB_PATH = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+$env:CHROMA_HOST = ""
+$env:WHATSAPP_ENABLED = "false"
 python -m unittest discover -s tests -v
 ```
 
@@ -359,9 +403,27 @@ Tests cover areas including:
 - Worker delivery states
 - Lead-data validation
 - Text chunking
+- Enqueuing a second chat while the worker waits for a simulated model response
+- Knowledge questions during lead qualification and conversation history after reset
+- Intent parsing and fallback for unexpected model output
 
-The covered HTTP failure scenarios use mocked responses, and queue tests
-use temporary in-memory SQLite databases.
+The concurrency test uses a temporary SQLite file and separate connections. Model calls and Telegram delivery are simulated in the unit suite.
+
+### Evaluate intent classification with Ollama
+
+With Ollama running, use a fresh terminal with the virtual environment active:
+
+```powershell
+python -m scripts.evaluate_intents
+```
+
+The script compares the configured model's predictions with expected labels for individual English messages. Each example starts with an empty history. Use the [demo walkthrough](#demo-walkthrough) to check how earlier messages affect classification.
+
+## WhatsApp integration
+
+With `WHATSAPP_ENABLED=false` or unset, FastAPI omits both WhatsApp routes from Swagger. `GET /webhook` and `POST /webhook` return HTTP 404. Telegram uses `POST /telegram/webhook`.
+
+The experimental WhatsApp handler processes messages synchronously and lacks POST signature verification and message deduplication. Keep it disabled for the public demo. After changing the flag in `.env`, recreate the API container with `docker compose up -d --force-recreate api`.
 
 ## Useful Docker Commands
 
