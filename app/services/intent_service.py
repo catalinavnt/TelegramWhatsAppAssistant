@@ -31,6 +31,15 @@ def detect_intent(
     system_prompt = f"""
 You are an intent classifier for a business WhatsApp assistant.
 
+Decide whether the user is asking about a service or requesting it.
+
+Use knowledge when the user asks whether the business offers,
+provides, or builds something. Apply this rule even when the
+question is addressed directly to the business.
+
+Use lead when the user expresses a need for a project or asks
+for a quote, proposal, estimate, or consultation.
+
 Classify the user's latest message by MEANING, not by keywords.
 
 Return exactly one intent.
@@ -51,8 +60,8 @@ not that they want the assistant itself to perform an arbitrary task.
 Classification priority:
 
 1. human_agent
-2. lead
-3. knowledge
+2. knowledge
+3. lead
 4. general
 5. out_of_scope
 
@@ -78,8 +87,8 @@ knowledge
 - the user is asking for information about the business
 - products, services, capabilities, prices, availability,
   policies, opening hours, delivery, support, etc.
-- the user is gathering information but has not yet clearly
-  expressed an intention to obtain or purchase something
+- Questions about the business and its offerings are knowledge,
+  even when the user has already expressed interest in buying.
 - use this intent whenever answering correctly requires information
   from the company's knowledge base
 

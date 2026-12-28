@@ -2,8 +2,6 @@ import json
 import os
 import httpx
 
-from sqlalchemy.orm import Session
-
 from app.database.models import Lead
 from app.services.language_service import resolve_response_language
 
@@ -135,27 +133,8 @@ Latest user message:
 
     return validate_lead_data(extracted)
 
-def update_lead(
-        db: Session,
-        contact_id: int,
-        lead_data: dict
-) -> Lead:
-
+def apply_lead_data(lead: Lead, lead_data: dict) -> None:
     lead_data = validate_lead_data(lead_data)
-
-    lead = (
-        db.query(Lead)
-        .filter(Lead.contact_id == contact_id)
-        .first()
-    )
-
-    if lead is None:
-        lead = Lead(
-            contact_id=contact_id
-        )
-
-        db.add(lead)
-        db.flush()
 
     for field in LEAD_FIELDS:
         value = lead_data.get(field)
@@ -169,8 +148,6 @@ def update_lead(
         lead.status = "qualified"
     else:
         lead.status = "new"
-
-    return lead
 
 LEAD_FIELD_LIMITS = {
     "service": 200,

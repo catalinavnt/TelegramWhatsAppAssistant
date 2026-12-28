@@ -57,7 +57,7 @@ Content:
 
     context = "\n".join(context_parts)
 
-    system_prompt = """
+    system_prompt = f"""
 You are a business WhatsApp assistant.
 
 REQUIRED RESPONSE LANGUAGE: {response_language}

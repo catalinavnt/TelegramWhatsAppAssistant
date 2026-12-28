@@ -6,7 +6,7 @@ import json
 from dotenv import load_dotenv
 load_dotenv()
 
-from fastapi import Depends, FastAPI, HTTPException, Request, Query, Header
+from fastapi import  APIRouter, Depends, FastAPI, HTTPException, Request, Query, Header
 from fastapi.responses import PlainTextResponse
 from fastapi.security import APIKeyHeader
 
@@ -55,6 +55,10 @@ api_key_header = APIKeyHeader(
 WHATSAPP_VERIFY_TOKEN = os.getenv(
     "WHATSAPP_VERIFY_TOKEN"
 )
+
+WHATSAPP_ENABLED = os.getenv("WHATSAPP_ENABLED", "false").strip().lower() == "true"
+
+whatsapp_router = APIRouter()
 
 def require_admin_api_key(
         x_api_key: str | None = Depends(api_key_header)
@@ -361,7 +365,7 @@ def rag_answer(
         "answer": answer_with_rag(question)
     }
 
-@app.get("/webhook")
+@whatsapp_router.get("/webhook")
 def verify_whatsapp_webhook(
     mode: str | None = Query(
         default=None,
@@ -390,7 +394,7 @@ def verify_whatsapp_webhook(
         detail="Webhook verification failed"
     )
 
-@app.post("/webhook")
+@whatsapp_router.post("/webhook")
 async def receive_whatsapp_webhook(
     request: Request,
     db: Session = Depends(get_db)
@@ -440,6 +444,9 @@ async def receive_whatsapp_webhook(
         "intent": intent,
         "conversation_status": conversation_status
     }
+
+if WHATSAPP_ENABLED:
+    app.include_router(whatsapp_router)
 
 @app.post("/telegram/webhook")
 async def telegram_webhook(
