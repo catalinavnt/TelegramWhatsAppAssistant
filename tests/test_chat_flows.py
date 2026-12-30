@@ -8,11 +8,12 @@ from sqlalchemy.orm import Session
 load_dotenv()
 
 from app.database.database import Base
-from app.database.models import Contact, Conversation, Lead, Message
+from app.database.models import Contact, Conversation, Lead, Message, TelegramUpdate
 from app.services import chat_service as chat
+from app.services.telegram_worker_service import prepare_telegram_reply
 
 with patch.object(Base.metadata, "create_all"):
-    from app.main import reset_conversation
+    from app.main import reset_conversation, resume_conversation
 
 
 class ChatFlowTests(unittest.TestCase):
@@ -112,3 +113,69 @@ class ChatFlowTests(unittest.TestCase):
                 {"role": "assistant", "content": "Hello!"},
             ],
         )
+
+
+    def test_human_handoff_pauses_replies_until_resume(self):
+        with (
+            patch.object(chat, "detect_intent", return_value="human_agent") as detect,
+            patch.object(
+                chat,
+                "generate_human_agent_response",
+                return_value="Connecting you.",
+            ),
+        ):
+            result = chat.process_message(
+                self.db, self.phone, "Can I speak to a human?"
+            )
+            self.assertEqual(
+                result,
+                ("Connecting you.", "human_agent", "waiting_for_human"),
+            )
+            detect.reset_mock()
+
+            self.db.add(
+                TelegramUpdate(
+                    update_id=101,
+                    chat_id=self.phone,
+                    message_text="My budget is 1500 EUR.",
+                )
+            )
+            self.db.commit()
+
+            self.assertTrue(prepare_telegram_reply(self.db, 101))
+            detect.assert_not_called()
+
+        update = self.db.get(TelegramUpdate, 101)
+        self.assertEqual(update.status, "done")
+        self.assertIsNone(update.reply_text)
+        self.assertEqual(
+            self.db.get(Conversation, self.old_id).status,
+            "waiting_for_human",
+        )
+
+        messages = (
+            self.db.query(Message)
+            .filter_by(conversation_id=self.old_id)
+            .order_by(Message.id)
+            .all()
+        )
+        self.assertEqual(
+            [(m.role, m.content) for m in messages],
+            [
+                ("user", "Old request"),
+                ("user", "Can I speak to a human?"),
+                ("assistant", "Connecting you."),
+                ("user", "My budget is 1500 EUR."),
+            ],
+        )
+
+        resume_conversation(conversation_id=self.old_id, db=self.db)
+
+        with (
+            patch.object(chat, "detect_intent", return_value="general"),
+            patch.object(chat, "generate_response", return_value="Hello again!"),
+        ):
+            result = chat.process_message(self.db, self.phone, "Hi again")
+
+        self.assertEqual(result, ("Hello again!", "general", "active"))
+        self.assertEqual(self.db.query(Conversation).one().id, self.old_id)

@@ -53,9 +53,6 @@ def send_whatsapp_message(
             headers=headers
         )
 
-        print("META STATUS:", response.status_code)
-        print("META RESPONSE:", response.text)
-
         response.raise_for_status()
 
     return response.json()

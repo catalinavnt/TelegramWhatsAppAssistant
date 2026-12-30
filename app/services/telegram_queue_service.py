@@ -119,25 +119,6 @@ def enqueue_telegram_update(
 
 
 def store_telegram_update(
-        update_id: int,
-        chat_id: str,
-        message_text: str
-) -> bool:
-
-    with SessionLocal() as db:
-        db.connection().exec_driver_sql(
-            "PRAGMA busy_timeout = 1000"
-        )
-
-    return enqueue_telegram_update(
-            db=db,
-            update_id=update_id,
-            chat_id=chat_id,
-            message_text=message_text
-        )
-
-
-def store_telegram_update(
     update_id: int,
     chat_id: str,
     message_text: str

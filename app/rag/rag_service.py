@@ -58,7 +58,7 @@ Content:
     context = "\n".join(context_parts)
 
     system_prompt = f"""
-You are a business WhatsApp assistant.
+You are a business assistant for Telegram.
 
 REQUIRED RESPONSE LANGUAGE: {response_language}
 
@@ -121,7 +121,7 @@ def generate_no_context_response(question: str) -> str:
         response_language = "English"
 
     prompt = f"""
-You are a business WhatsApp assistant.
+You are a business assistant for Telegram.
 
 REQUIRED RESPONSE LANGUAGE: {response_language}
 

@@ -228,7 +228,7 @@ def generate_lead_followup(
     )
 
     prompt = f"""
-You are a WhatsApp business assistant qualifying a sales lead.
+You are a business assistant on Telegram qualifying a sales lead.
 
 REQUIRED RESPONSE LANGUAGE: {response_language}
 

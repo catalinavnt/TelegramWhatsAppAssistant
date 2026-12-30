@@ -43,7 +43,7 @@ Base.metadata.create_all(bind=engine)
 
 
 app = FastAPI(
-    title="Telegram and WhatsApp AI Assistant",
+    title="Telegram AI Business Assistant",
     version="0.2.0"
 )
 
@@ -82,7 +82,7 @@ def require_admin_api_key(
 def root():
     return {
         "status": "ok",
-        "message": "Telegram and WhatsApp AI Assistant API is running"
+        "message": "Telegram AI Business Assistant API is running"
     }
 
 
@@ -587,9 +587,6 @@ def set_telegram_webhook():
                 "drop_pending_updates": False
             }
         )
-
-        print("TELEGRAM STATUS:", response.status_code)
-        print("TELEGRAM RESPONSE:", response.text)
 
     return response.json()
 

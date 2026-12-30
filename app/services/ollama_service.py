@@ -28,8 +28,6 @@ def generate_response(messages: list[dict]) -> str:
         history=messages[:-1]
     )
 
-    print("RESPONSE LANGUAGE:", response_language)
-
     ollama_messages = [
         {
             "role": "system",
