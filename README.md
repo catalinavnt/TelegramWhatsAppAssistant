@@ -3,7 +3,9 @@
 
 [![Tests](https://github.com/catalinavnt/TelegramWhatsAppAssistant/actions/workflows/tests.yml/badge.svg)](https://github.com/catalinavnt/TelegramWhatsAppAssistant/actions/workflows/tests.yml)
 
-This Telegram assistant answers questions from company documents, collects sales leads, and lets a human operator take over a chat. FastAPI accepts messages and stores them in SQLite. A separate worker uses Ollama and Chroma to prepare replies and sends them to Telegram.
+This Telegram assistant answers questions from company documents, collects sales leads, and lets a human operator take over a chat. FastAPI accepts messages and stores them in SQLite. A separate worker retrieves relevant information from Chroma, prepares replies, and sends them to Telegram.
+
+**You can integrate any AI provider that supports the tasks you need**, including cloud APIs such as OpenAI, Anthropic, or Google Gemini and self-hosted models. The demo uses Ollama locally. [See how to connect another provider](#using-another-ai-provider).
 
 **Try the demo:** [Set up the bot](#getting-started), [index the demo documents](#demo-knowledge-base), then [test a conversation](#demo-walkthrough). The sample business, NexaFlow Studio, is fictional.
 
@@ -39,6 +41,17 @@ Use the [administrative API](#administrative-api) to send an operator reply and 
 - Per-chat rate limits and queue capacity limits.
 - API-key protection for administrative endpoints.
 - Docker Compose deployment.
+
+## Using another AI provider
+
+You can choose chat and embedding models independently. For example, you can generate replies through a hosted API while keeping document embeddings local.
+
+The current implementation calls Ollama's HTTP API directly. For a provider with a different API, adapt the authentication, request format, and response parsing in the relevant services:
+
+- **Chat and classification:** adapt the `/api/chat` calls in [the chat services](app/services/) and [RAG answer generation](app/rag/rag_service.py). Preserve the JSON output expected by the intent classifier and lead extractor.
+- **Document and query embeddings:** adapt the `/api/embed` call in [the embedding service](app/rag/embedding_service.py). If you switch embedding models, use a fresh Chroma collection and reindex the documents so searches use the same model as the index.
+
+The setup instructions below use the local Ollama configuration.
 
 ## Architecture
 
@@ -80,7 +93,7 @@ The API and worker share a SQLite volume. Chroma uses a separate persistent volu
 - Docker Compose
 - Python unittest
 
-Configured models:
+Default demo models:
 
 - Chat: `qwen3:8b`
 - Embeddings: `qwen3-embedding:0.6b`
@@ -112,7 +125,7 @@ requirements.txt
 README.md
 ```
 
-## Requirements
+## Requirements for the local demo
 
 - Docker Desktop running Linux containers
 - Python 3.12 for local scripts and tests
