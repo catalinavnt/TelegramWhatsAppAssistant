@@ -100,45 +100,16 @@ def generate_human_agent_response(
         history=history
     )
 
-    messages = [
-        {
-            "role": "system",
-            "content": f"""
-You are a business assistant.
-
-REQUIRED RESPONSE LANGUAGE: {response_language}
-
-Write the entire response in {response_language}.
-Briefly confirm that the conversation will be transferred
-to a human agent.
-Do not ask additional questions.
-Do not continue solving the user's request.
-"""
-        },
-        *history[-6:],
-        {
-            "role": "user",
-            "content": message
-        }
-    ]
-
-    payload = {
-        "model": OLLAMA_MODEL,
-        "messages": messages,
-        "stream": False
+    confirmations = {
+        "English": "I'll transfer this conversation to a human agent.",
+        "Romanian": "Voi transfera conversația către un operator uman.",
+        "Spanish": "Voy a transferir esta conversación a un agente humano.",
+        "French": "Je vais transférer cette conversation à un conseiller.",
+        "German": "Ich leite dieses Gespräch an einen Mitarbeiter weiter.",
+        "Italian": "Trasferirò questa conversazione a un operatore umano.",
     }
 
-    with httpx.Client(timeout=260.0) as client:
-        response = client.post(
-            f"{OLLAMA_BASE_URL}/api/chat",
-            json=payload
-        )
-
-        response.raise_for_status()
-
-        data = response.json()
-
-    return data["message"]["content"]
+    return confirmations.get(response_language, confirmations["English"])
 
 def generate_out_of_scope_response(
     message: str,

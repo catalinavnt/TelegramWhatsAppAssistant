@@ -108,10 +108,10 @@ def detect_language(text: str) -> str | None:
     best = results[0]
     second_score = results[1].value if len(results) > 1 else 0.0
 
-    if best.value < 0.80:
+    if best.value < 0.60:
         return None
 
-    if best.value - second_score < 0.25:
+    if best.value - second_score < 0.35:
         return None
 
     return best.language.name.title()
