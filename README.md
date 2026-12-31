@@ -1,29 +1,46 @@
-
 # Telegram AI Business Assistant
 
 [![Tests](https://github.com/catalinavnt/TelegramWhatsAppAssistant/actions/workflows/tests.yml/badge.svg)](https://github.com/catalinavnt/TelegramWhatsAppAssistant/actions/workflows/tests.yml)
 
-This Telegram assistant answers questions from company documents, collects sales leads, and lets a human operator take over a chat. FastAPI accepts messages and stores them in SQLite. A separate worker retrieves relevant information from Chroma, prepares replies, and sends them to Telegram.
+**Answer pricing questions on Telegram and give your sales team the details they need to follow up.**
 
-**You can integrate any AI provider that supports the tasks you need**, including cloud APIs such as OpenAI, Anthropic, or Google Gemini and self-hosted models. The demo uses Ollama locally. [See how to connect another provider](#using-another-ai-provider).
+When a customer shares a budget and a deadline in a busy Telegram chat, your team has to piece the request together before replying. This assistant answers questions from your company documents and saves the customer's name, project, budget and timeline in one lead record.
 
-**Try the demo:** [Set up the bot](#getting-started), [index the demo documents](#demo-knowledge-base), then [test a conversation](#demo-walkthrough). The sample business, NexaFlow Studio, is fictional.
+When the customer asks for a person, the bot pauses. A teammate can review the lead and reply in the same Telegram chat without asking the customer to repeat anything.
 
-Telegram is the primary integration. The experimental WhatsApp webhook is disabled by default.
+[![Watch the Telegram demo. Alex shares a project brief and a €1,500 budget after asking about chatbot pricing.](docs/demo/preview.jpg)](https://github.com/catalinavnt/TelegramWhatsAppAssistant/blob/main/docs/demo/telegram-assistant.mp4)
+
+**[Watch the 66-second demo](https://github.com/catalinavnt/TelegramWhatsAppAssistant/blob/main/docs/demo/telegram-assistant.mp4)** · [Try it locally](#getting-started) · [Follow the conversation](#demo-walkthrough)
+
+## What happens in the demo?
+
+| Time | What you see |
+|---|---|
+| 0:00 | A customer asks about pricing in English. The assistant uses the company's Romanian service guide to quote €900–€1,800 for a standard chatbot. |
+| 0:07 | Alex describes the project, budget and timeline in one message. The assistant asks for the missing contact name. |
+| 0:18 | Alex asks for a human. The bot confirms the handoff and pauses automatic replies. |
+| 0:27 | In Swagger UI, `GET /leads` shows the saved brief for GreenDesk, including the €1,500 budget and next month's launch target. |
+| 0:38 | Sam sends a reply through the API. At **0:44**, Alex sees the proposed call time in the original Telegram chat. |
+| 0:51 | Once automation resumes, the bot answers questions about delivery time and monthly maintenance. |
+
+The recording uses fictional customer and company data. It has English captions and no audio.
+
+**AI provider flexibility.** The demo runs locally with Ollama. You can [adapt the AI services](#using-another-ai-provider) to use a hosted provider such as OpenAI, Anthropic or Google Gemini, or another self-hosted model.
+
+Telegram is the primary integration. The experimental [WhatsApp webhook](#whatsapp-integration) is disabled by default.
 
 ## Demo walkthrough
 
-The demo documents are in Romanian. Try these messages in English to check cross-language retrieval and lead qualification in the same chat.
+After [setting up the bot](#getting-started) and [indexing the demo documents](#demo-knowledge-base), try these English messages in one Telegram chat.
 
 | Send in Telegram | What to check |
 |---|---|
-| I need a chatbot for my business. | The assistant asks for a missing project detail. |
-| How much does a standard chatbot cost? | It uses the [demo pricing document](app/data/knowledge_demo.json) to give an indicative range of €900–€1,800 for one channel, even with an incomplete lead. |
-| My budget is €1,500. I need it ready next month. | Check the budget and timeline in `GET /leads`. |
-| I'd like to speak to a human. | The assistant acknowledges the request and pauses automated replies. |
-| I also need it to work on Telegram. | The message appears in the conversation history for the operator. |
+| How much does a standard chatbot cost? | Check the €900–€1,800 range against the [demo pricing document](app/data/knowledge_demo.json). |
+| We're planning a Telegram chatbot for GreenDesk to answer customer questions. Our budget is €1,500 and we'd like to launch next month. | The assistant asks for a missing detail, such as the contact name. |
+| I'm Alex from GreenDesk. I'd like to speak to a human, please. | The assistant acknowledges the handoff. Check the saved project in `GET /leads`. |
+| Could we schedule a call next week? | The message appears in the conversation history while automated replies are paused. |
 
-Use the [administrative API](#administrative-api) to send an operator reply and resume automation. Then ask **Do you offer maintenance?** The demo document lists optional maintenance starting at €80 per month.
+Follow the [operator handoff steps](#operator-handoff) to reply as Sam and resume automation. Then ask **How long does it usually take to build a standard chatbot?** and **How much does monthly maintenance cost for a chatbot?** The demo guide lists 10–20 working days and maintenance starting at €80 per month.
 
 ## Features
 
@@ -390,7 +407,7 @@ Key endpoints include:
 
 1. In [Swagger UI](http://localhost:8000/docs), click **Authorize** and enter the value of `ADMIN_API_KEY`.
 2. Call `GET /conversations/{phone}` with the Telegram chat ID from the incoming update (`message.chat.id`). Copy the returned `conversation_id`. The `contact_id` in `GET /leads` is an internal database ID.
-3. While the conversation is `waiting_for_human`, call `POST /telegram/conversations/{conversation_id}/messages` with a body such as `{"message": "Hi, this is Alex. I can help with your project."}`.
+3. While the conversation is `waiting_for_human`, call `POST /telegram/conversations/{conversation_id}/messages` with a body such as `{"message": "Hi Alex, this is Sam. I've reviewed your €1,500 budget and your plan to launch next month. Would Tuesday morning work for a call?"}`.
 4. Call `POST /conversations/{conversation_id}/resume` to enable automated replies for subsequent messages.
 
 Reset closes the current conversation. The next message starts a new conversation with an empty message history. Lead details belong to the contact and persist across resets.
